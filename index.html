@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cardápio Online</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --card:#121926;
+      --muted:#93a4b8;
+      --text:#e6eef8;
+      --accent:#22c55e;
+      --accent2:#60a5fa;
+      --danger:#ef4444;
+      --border: rgba(255,255,255,.08);
+      --shadow: 0 18px 50px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: radial-gradient(1200px 800px at 20% 10%, rgba(96,165,250,.18), transparent 55%),
+                  radial-gradient(1000px 700px at 90% 30%, rgba(34,197,94,.14), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    a{color:inherit}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    header{
+      display:flex;gap:16px;align-items:center;justify-content:space-between;
+      padding:18px 18px;border:1px solid var(--border);border-radius:var(--radius);
+      background: rgba(18,25,38,.72); backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      position: sticky; top: 12px; z-index: 20;
+    }
+    .brand{display:flex;flex-direction:column;gap:4px}
+    .brand h1{margin:0;font-size:18px;letter-spacing:.2px}
+    .brand p{margin:0;color:var(--muted);font-size:13px}
+    .pill{
+      display:inline-flex;gap:8px;align-items:center;
+      border:1px solid var(--border); padding:8px 10px;border-radius:999px;
+      background: rgba(255,255,255,.03);
+      color: var(--muted); font-size: 13px;
+    }
+    .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    input[type="search"]{
+      width:min(380px, 72vw);
+      padding:10px 12px;border-radius:999px;border:1px solid var(--border);
+      background: rgba(255,255,255,.03); color: var(--text);
+      outline:none;
+    }
+    input[type="search"]::placeholder{color: rgba(147,164,184,.9)}
+    .btn{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      padding:10px 12px;border-radius:999px;cursor:pointer;
+      display:inline-flex;gap:8px;align-items:center;
+    }
+    .btn:hover{border-color: rgba(255,255,255,.18)}
+    .btn.primary{background: rgba(34,197,94,.16); border-color: rgba(34,197,94,.35)}
+    .btn.danger{background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.28)}
+    .grid{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap:14px;
+    }
+    .categories{
+      grid-column: span 12;
+      display:flex;gap:10px;flex-wrap:wrap;
+      padding:14px 14px;border-radius:var(--radius);
+      border:1px solid var(--border);
+      background: rgba(18,25,38,.55);
+    }
+    .chip{
+      padding:10px 12px;border-radius:999px;cursor:pointer;
+      border:1px solid var(--border); color: var(--muted);
+      background: rgba(255,255,255,.03);
+      user-select:none;
+    }
+    .chip.active{color: var(--text); border-color: rgba(96,165,250,.45); background: rgba(96,165,250,.14)}
+    .cards{grid-column: span 12; display:grid; grid-template-columns: repeat(12, 1fr); gap:14px}
+    .card{
+      grid-column: span 12;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background: rgba(18,25,38,.65);
+      overflow:hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      display:flex; gap:14px; padding:14px;
+    }
+    @media (min-width: 720px){
+      .card{grid-column: span 6}
+    }
+    @media (min-width: 1020px){
+      .card{grid-column: span 4}
+    }
+    .thumb{
+      width:92px; height:92px; border-radius:16px;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      display:flex; align-items:center; justify-content:center;
+      font-size: 28px;
+      flex: 0 0 auto;
+    }
+    .content{flex:1; min-width: 0}
+    .title{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    .title h3{margin:0;font-size:16px}
+    .desc{margin:6px 0 10px;color:var(--muted);font-size:13px;line-height:1.35}
+    .meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .price{font-weight:700}
+    .tag{font-size:12px;color: var(--muted); border:1px solid var(--border); padding:6px 8px;border-radius:999px}
+    .footerbar{
+      position: sticky; bottom: 12px; z-index: 30;
+      margin-top: 18px;
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(18,25,38,.72);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+      display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    }
+    .small{color: var(--muted); font-size: 13px}
+    .totals{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+    .totals strong{font-size: 16px}
+    .toast{
+      position: fixed; right: 16px; top: 16px;
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(34,197,94,.18);
+      border: 1px solid rgba(34,197,94,.35);
+      color: var(--text);
+      display:none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>🍔 Minha Lanchonete</h1>
+        <p>Cardápio online • Entrega e retirada</p>
+        <div class="pill" id="statusPill">⏱️ Aberto hoje: 18:00–23:30</div>
+      </div>
+
+      <div class="controls">
+        <input id="search" type="search" placeholder="Buscar: burger, batata, refri..." />
+        <button class="btn" id="btnClear">Limpar</button>
+        <button class="btn primary" id="btnWhats">Pedir no WhatsApp</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="categories" id="categories"></div>
+      <div class="cards" id="cards"></div>
+    </div>
+
+    <div class="footerbar">
+      <div>
+        <div class="small">Carrinho (para enviar no WhatsApp)</div>
+        <div class="totals">
+          <strong id="itemsCount">0 itens</strong>
+          <span class="small">•</span>
+          <strong id="totalPrice">R$ 0,00</strong>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn danger" id="btnResetCart">Esvaziar</button>
+        <button class="btn primary" id="btnCheckout">Finalizar pedido</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast">Adicionado ao carrinho ✅</div>
+  </div>
+
+  <script>
+    // ====== EDITE AQUI ======
+    const BUSINESS = {
+      name: "Minha Lanchonete",
+      whatsapp: "5511999999999", // DDI+DDD+NUMERO (ex: 5511999999999)
+      currency: "BRL",
+      note: "Endereço/Referência: ",
+    };
+
+    const MENU = [
+      // categoria, nome, descrição, preço, emoji (ou troque por imagem depois)
+      { id: "b1", cat: "Burgers", name: "Cheeseburger", desc: "Pão, carne 160g, queijo, molho da casa.", price: 24.90, icon:"🍔" },
+      { id: "b2", cat: "Burgers", name: "Burger Duplo", desc: "2 carnes 120g, cheddar, cebola roxa.", price: 34.90, icon:"🍔" },
+      { id: "a1", cat: "Acompanhamentos", name: "Batata Frita", desc: "Porção média crocante.", price: 14.90, icon:"🍟" },
+      { id: "a2", cat: "Acompanhamentos", name: "Onion Rings", desc: "Anéis de cebola empanados.", price: 17.90, icon:"🧅" },
+      { id: "r1", cat: "Bebidas", name: "Refrigerante Lata", desc: "350ml (Coca, Guaraná, etc).", price: 6.50, icon:"🥤" },
+      { id: "r2", cat: "Bebidas", name: "Água", desc: "Com ou sem gás.", price: 4.00, icon:"💧" },
+      { id: "d1", cat: "Sobremesas", name: "Brownie", desc: "Com calda de chocolate.", price: 12.90, icon:"🍫" },
+    ];
+    // ========================
+
+    const fmt = new Intl.NumberFormat("pt-BR", { style:"currency", currency: BUSINESS.currency });
+    const els = {
+      categories: document.getElementById("categories"),
+      cards: document.getElementById("cards"),
+      search: document.getElementById("search"),
+      itemsCount: document.getElementById("itemsCount"),
+      totalPrice: document.getElementById("totalPrice"),
+      toast: document.getElementById("toast"),
+      btnClear: document.getElementById("btnClear"),
+      btnWhats: document.getElementById("btnWhats"),
+      btnResetCart: document.getElementById("btnResetCart"),
+      btnCheckout: document.getElementById("btnCheckout"),
+    };
+
+    const state = {
+      cat: "Todos",
+      q: "",
+      cart: loadCart(),
+    };
+
+    function uniqueCats(items){
+      const s = new Set(items.map(i => i.cat));
+      return ["Todos", ...Array.from(s)];
+    }
+
+    function renderCategories(){
+      els.categories.innerHTML = "";
+      uniqueCats(MENU).forEach(c => {
+        const chip = document.createElement("div");
+        chip.className = "chip" + (state.cat === c ? " active" : "");
+        chip.textContent = c;
+        chip.onclick = () => { state.cat = c; render(); };
+        els.categories.appendChild(chip);
+      });
+    }
+
+    function matches(item){
+      const q = state.q.trim().toLowerCase();
+      const inCat = (state.cat === "Todos") || (item.cat === state.cat);
+      const inQ = !q || (item.name + " " + item.desc + " " + item.cat).toLowerCase().includes(q);
+      return inCat && inQ;
+    }
+
+    function renderCards(){
+      const items = MENU.filter(matches);
+      els.cards.innerHTML = "";
+      if(items.length === 0){
+        const empty = document.createElement("div");
+        empty.style.gridColumn = "span 12";
+        empty.style.padding = "18px";
+        empty.style.border = "1px solid rgba(255,255,255,.08)";
+        empty.style.borderRadius = "18px";
+        empty.style.background = "rgba(18,25,38,.55)";
+        empty.innerHTML = "<strong>Nada encontrado</strong><div class='small' style='margin-top:6px'>Tente outra busca ou categoria.</div>";
+        els.cards.appendChild(empty);
+        return;
+      }
+
+      items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+          <div class="thumb">${item.icon ?? "🍽️"}</div>
+          <div class="content">
+            <div class="title">
+              <h3>${escapeHtml(item.name)}</h3>
+              <span class="tag">${escapeHtml(item.cat)}</span>
+            </div>
+            <div class="desc">${escapeHtml(item.desc)}</div>
+            <div class="meta">
+              <div class="price">${fmt.format(item.price)}</div>
+              <button class="btn primary" data-add="${item.id}">Adicionar</button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector("[data-add]").onclick = () => addToCart(item.id);
+        els.cards.appendChild(card);
+      });
+    }
+
+    function renderCartSummary(){
+      const items = Object.values(state.cart);
+      const count = items.reduce((a, it) => a + it.qty, 0);
+      const total = items.reduce((a, it) => a + it.qty * it.price, 0);
+
+      els.itemsCount.textContent = `${count} ${count === 1 ? "item" : "itens"}`;
+      els.totalPrice.textContent = fmt.format(total);
+    }
+
+    function addToCart(id){
+      const item = MENU.find(x => x.id === id);
+      if(!item) return;
+      state.cart[id] = state.cart[id] || { id, name: item.name, price: item.price, qty: 0 };
+      state.cart[id].qty += 1;
+      saveCart();
+      renderCartSummary();
+      toast("Adicionado ao carrinho ✅");
+    }
+
+    function resetCart(){
+      state.cart = {};
+      saveCart();
+      renderCartSummary();
+      toast("Carrinho esvaziado 🗑️");
+    }
+
+    function buildWhatsMessage(){
+      const items = Object.values(state.cart).filter(x => x.qty > 0);
+      if(items.length === 0) return null;
+
+      const lines = [];
+      lines.push(`Olá! Quero fazer um pedido no *${BUSINESS.name}*:`);
+
+      items.forEach(it => {
+        lines.push(`- ${it.qty}x ${it.name} (${fmt.format(it.price)})`);
+      });
+
+      const total = items.reduce((a, it) => a + it.qty * it.price, 0);
+      lines.push(`\n*Total:* ${fmt.format(total)}`);
+      lines.push(`\n${BUSINESS.note}`);
+
+      return lines.join("\n");
+    }
+
+    function openWhatsApp(message){
+      const base = `https://wa.me/${BUSINESS.whatsapp}`;
+      const url = message ? `${base}?text=${encodeURIComponent(message)}` : base;
+      window.open(url, "_blank");
+    }
+
+    function toast(msg){
+      els.toast.textContent = msg;
+      els.toast.style.display = "block";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => els.toast.style.display = "none", 1600);
+    }
+
+    function saveCart(){
+      localStorage.setItem("menu_cart_v1", JSON.stringify(state.cart));
+    }
+    function loadCart(){
+      try{ return JSON.parse(localStorage.getItem("menu_cart_v1") || "{}"); }
+      catch(e){ return {}; }
+    }
+
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[s]));
+    }
+
+    function render(){
+      renderCategories();
+      renderCards();
+      renderCartSummary();
+    }
+
+    // Events
+    els.search.addEventListener("input", (e) => { state.q = e.target.value; renderCards(); });
+    els.btnClear.onclick = () => { els.search.value=""; state.q=""; renderCards(); };
+    els.btnWhats.onclick = () => openWhatsApp(null);
+    els.btnResetCart.onclick = resetCart;
+    els.btnCheckout.onclick = () => {
+      const msg = buildWhatsMessage();
+      if(!msg){ toast("Seu carrinho está vazio 🙂"); return; }
+      openWhatsApp(msg);
+    };
+
+    // start
+    render();
+  </script>
+</body>
+</html>
